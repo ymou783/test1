@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>涩图time • 第一期</title>
+
+    <!-- QQCard BEGIN -->
+    <meta itemprop="name" content="凌中的锋雨" />
+    <meta
+      itemprop="image"
+      content="https://cdn.jsdelivr.net/gh/XiaoLFeng/Blog_Things@master/ico/logo_144.png"
+    />
+    <meta
+      name="description"
+      itemprop="description"
+      content="不为如何，只为在茫茫人海中有自己的一片天空~"
+    />
+    <!-- QQCard END -->
+
+    <meta name="color-scheme" content="light dark" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --surface: #fff;
+        --text: #1b1e27;
+        --muted: #6b7280;
+        --outline: rgba(20, 22, 30, 0.08);
+        --ring: rgba(255, 85, 85, 0.15);
+        --radius: 14px;
+        --gap: 14px;
+        --accent1: #ff6a6a;
+        --accent2: #ff3d99;
+
+        /* —— 水印参数 —— */
+        --wm-size: 240px; /* 越小越密 */
+        --wm-rotate: -24deg; /* 倾斜角度 */
+        --wm-opacity: 0.18; /* 0~1 */
+        --wm-bg: none; /* JS 注入 SVG data-url */
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.6 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          PingFang SC,
+          Microsoft YaHei,
+          Helvetica,
+          Arial,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      /* 顶栏 */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--outline);
+        background: rgba(250, 250, 252, 0.75);
+        -webkit-backdrop-filter: saturate(1.2) blur(8px);
+        backdrop-filter: saturate(1.2) blur(8px);
+      }
+      .brand {
+        justify-self: center;
+        font-size: clamp(18px, 2.4vw, 28px);
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        color: #2a2f3a;
+        opacity: 0.9;
+      }
+      .spacer {
+        height: 0;
+      }
+
+      /* 目录按钮 & 抽屉 */
+      .menu-btn {
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        border: 1px solid var(--outline);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-weight: 700;
+      }
+      .menu-btn:hover {
+        filter: brightness(1.03);
+      }
+      .menu-btn:focus-visible {
+        outline: 2px solid var(--accent1);
+        outline-offset: 2px;
+      }
+
+      .drawer {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(280px, 86vw);
+        background: var(--surface);
+        border-right: 1px solid var(--outline);
+        transform: translateX(-100%);
+        transition: transform 0.18s ease-out;
+        z-index: 90;
+        padding: 12px 10px 18px;
+        overflow: auto;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.08);
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        z-index: 80;
+      }
+      .scrim[hidden] {
+        display: none;
+      }
+      .nav-header {
+        font-weight: 800;
+        padding: 6px 10px 10px;
+      }
+      .nav-group {
+        margin: 6px 8px;
+      }
+      .nav-group details {
+        border: 1px solid var(--outline);
+        border-radius: 12px;
+        background: var(--surface);
+        overflow: hidden;
+        margin: 8px 0;
+      }
+      .nav-group summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 10px 12px;
+        font-weight: 700;
+      }
+      .nav-group summary::-webkit-details-marker {
+        display: none;
+      }
+      .nav-group ul {
+        margin: 0;
+        padding: 6px 0 10px 0;
+      }
+      .nav-group li {
+        list-style: none;
+      }
+      .nav-group a {
+        display: block;
+        margin: 2px 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .nav-group a:hover {
+        background: rgba(59, 130, 246, 0.08);
+      }
+
+      /* 容器 */
+      .wrap {
+        width: min(1200px, 100%);
+        margin: 0 auto;
+        padding: 14px clamp(10px, 3vw, 18px) 120px;
+      }
+
+      /* 瀑布流 */
+      .grid {
+        column-width: 300px;
+        column-gap: var(--gap);
+      }
+      @media (max-width: 900px) {
+        .grid {
+          column-width: 240px;
+        }
+      }
+      @media (max-width: 700px) {
+        .grid {
+          column-width: 180px;
+        }
+      }
+
+      .card {
+        display: block;
+        break-inside: avoid;
+        margin: 0 0 var(--gap);
+        border-radius: var(--radius);
+        background: var(--surface);
+        border: 1px solid var(--outline);
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+      .card:where(:hover, :focus-visible) {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+      }
+
+      .thumb-wrap {
+        position: relative;
+        overflow: hidden;
+      }
+      /* 让卡片里的图片完整显示，不裁切 */
+      .thumb {
+        display: block;
+        width: 100%;
+        height: auto; /* 跟随原图高度 */
+        object-fit: contain; /* 不裁剪，完整显示 */
+        aspect-ratio: auto; /* 取消固定 4:3 比例 */
+        background: #eee;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        color: var(--muted);
+        font-size: 12px;
+        border-top: 1px solid var(--outline);
+      }
+
+      /* 灯箱 */
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.62);
+      }
+      .lightbox.open {
+        display: flex;
+      }
+      .lb-media {
+        max-width: min(96vw, 1280px);
+        max-height: 86vh;
+        border-radius: 12px;
+        background: #000;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      }
+      .lb-media:is(img, video) {
+        width: auto;
+        height: auto;
+      }
+      .lb-controls {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 3; /* 按钮最高，保证可点 */
+      }
+      .lb-btn {
+        pointer-events: auto;
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        border: 0;
+        padding: 10px 12px;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      }
+      .lb-prev,
+      .lb-next {
+        top: 50%;
+        transform: translateY(-50%);
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+      }
+      .lb-prev {
+        left: 16px;
+        right: auto;
+      }
+      .lb-next {
+        right: 16px;
+        left: auto;
+      }
+      .lb-close {
+        top: 16px;
+        right: 16px;
+      }
+
+      /* —— 全站水印 —— */
+      /* 缩略图覆盖 */
+      .thumb-wrap::after {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        background-image: var(--wm-bg);
+        background-repeat: repeat;
+        background-size: var(--wm-size) var(--wm-size);
+        transform: rotate(var(--wm-rotate));
+        opacity: var(--wm-opacity);
+        pointer-events: none;
+        z-index: 1;
+      }
+      /* 灯箱：包裹层覆盖（最稳） */
+      .lb-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .lb-wrap .lb-media {
+        display: block;
+        border-radius: 12px;
+        position: relative;
+        z-index: 1;
+      }
+      .lb-wrap .wm-overlay {
+        position: absolute;
+        inset: -6%;
+        background-image: var(--wm-bg);
+        background-repeat: repeat;
+        background-size: var(--wm-size) var(--wm-size);
+        transform: rotate(var(--wm-rotate));
+        opacity: var(--wm-opacity);
+        pointer-events: none;
+        border-radius: 12px;
+        z-index: 2;
+      }
+
+      /* 右下角悬浮按钮 */
+      .fab {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 30;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 18px;
+        border-radius: 999px;
+        gap: 8px;
+        text-decoration: none;
+        color: #fff;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--accent1), var(--accent2));
+        box-shadow: 0 12px 30px rgba(255, 82, 120, 0.35);
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+        font-size: clamp(14px, 2vw, 18px);
+      }
+      .fab:where(:hover, :focus-visible) {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 40px rgba(255, 82, 120, 0.45);
+      }
+
+      /* 下载卡片 */
+      .download-card {
+        width: min(760px, 92%);
+        margin: 40px auto 16px;
+        padding: 22px 24px;
+        border-radius: 20px;
+        background: var(--surface);
+        border: 1px solid var(--outline);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        text-align: center;
+      }
+      .download-card h3 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent1), var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .download-card p {
+        margin: 0 0 14px;
+        color: var(--muted);
+      }
+      .download-btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 999px;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--accent1), var(--accent2));
+        box-shadow: 0 10px 24px rgba(255, 82, 120, 0.3);
+      }
+
+      /* 底部按钮 */
+      .bottom-cta {
+        width: min(760px, 92%);
+        margin: 26px auto 40px;
+        text-align: center;
+      }
+      .bottom-cta .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 26px;
+        border-radius: 9999px;
+        text-decoration: none;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        box-shadow: 0 10px 24px rgba(59, 130, 246, 0.25);
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease,
+          filter 0.12s ease;
+        font-size: clamp(16px, 2.2vw, 20px);
+      }
+      .bottom-cta .cta-btn:hover {
+        filter: brightness(1.05);
+        box-shadow: 0 12px 28px rgba(59, 130, 246, 0.35);
+      }
+      .bottom-cta .cta-btn:active {
+        transform: translateY(1px);
+      }
+
+      /* 兼容性回退 */
+      @supports not (
+        (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))
+      ) {
+        .topbar {
+          background: #fafafc;
+        }
+      }
+
+      /* --- 访问密码 Gate --- */
+      [data-locked="1"] header,
+      [data-locked="1"] #main,
+      [data-locked="1"] .fab {
+        display: none !important;
+      }
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(
+          120% 120% at 50% 0%,
+          rgba(0, 0, 0, 0.25),
+          rgba(0, 0, 0, 0.45)
+        );
+        backdrop-filter: blur(6px);
+      }
+      .gate[hidden] {
+        display: none;
+      }
+      .gate-card {
+        width: min(420px, 92%);
+        background: var(--surface);
+        border: 1px solid var(--outline);
+        border-radius: 16px;
+        padding: 22px 20px 18px;
+        text-align: center;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+      }
+      .gate-card h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .gate-card p {
+        margin: 0 0 14px;
+        color: var(--muted);
+      }
+      .gate-input {
+        width: 100%;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--outline);
+        padding: 0 12px;
+        font: inherit;
+      }
+      .gate-actions {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .btn-solid {
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 0;
+        cursor: pointer;
+        color: #fff;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--accent1), var(--accent2));
+        box-shadow: 0 10px 24px rgba(255, 82, 120, 0.3);
+      }
+      .gate-msg {
+        min-height: 20px;
+        margin-top: 8px;
+        color: #c1121f;
+        font-weight: 700;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card,
+        .fab,
+        .bottom-cta .cta-btn {
+          transition: none;
+        }
+      }
+      /* —— 修复：灯箱层级统一抬高，确保按钮永远在最上面 —— */
+      .lightbox {
+        z-index: 1000;
+      } /* 灯箱整体 */
+      .lb-wrap {
+        position: relative;
+        z-index: 1001;
+      } /* 放大媒体包裹层 */
+      .lb-wrap .lb-media {
+        position: relative;
+        z-index: 1001;
+      }
+      .lb-wrap .wm-overlay {
+        z-index: 1002; /* 覆盖在图片之上 */
+        pointer-events: none; /* 不挡按钮点击 */
+      }
+      .lb-controls {
+        position: fixed; /* 脱离文档流，独立堆叠上下文 */
+        z-index: 1003; /* 最高层，压过水印与图片 */
+      }
+    </style>
+  </head>
+  <body data-locked="1">
+    <!-- 访问密码 Gate -->
+    <div
+      id="gate"
+      class="gate"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gateTitle"
+    >
+      <form id="gateForm" class="gate-card">
+        <h1 id="gateTitle">请输入访问密码</h1>
+        <p>每次进入都需验证</p>
+        <input
+          id="gatePwd"
+          class="gate-input"
+          type="password"
+          placeholder="密码"
+          autocomplete="current-password"
+        />
+        <div class="gate-actions">
+          <button type="submit" class="btn-solid">进入</button>
+        </div>
+        <div id="gateMsg" class="gate-msg" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <header class="topbar" role="banner">
+      <button
+        class="menu-btn"
+        id="menuBtn"
+        aria-expanded="false"
+        aria-controls="menuDrawer"
+      >
+        目录
+      </button>
+      <div class="brand">涩图time • 第一期</div>
+      <div class="spacer"></div>
+    </header>
+
+    <!-- 左侧目录抽屉 -->
+    <aside id="menuDrawer" class="drawer" aria-label="站点目录" tabindex="-1">
+      <div class="nav-header">目录</div>
+      <nav class="nav-group" id="menuList"></nav>
+    </aside>
+    <div id="scrim" class="scrim" hidden></div>
+
+    <main id="main" class="wrap">
+      <section id="grid" class="grid" aria-live="polite"></section>
+      <div id="io-sentinel" style="height: 1px"></div>
+
+      <!-- 底部下载卡片 -->
+      <section class="download-card" aria-label="下载原图">
+        <h3>本期无水印原图</h3>
+        <p>保存到自己的网盘防止和谐</p>
+        <a
+          class="download-btn"
+          href="https://example.com/download"
+          target="_blank"
+          rel="noopener"
+          >点击下载</a
+        >
+      </section>
+
+      <!-- 页面底部按钮（与右下角悬浮按钮同链） -->
+      <section class="bottom-cta" aria-label="添加好友获取更新">
+        <a
+          id="btn-bottom-cta"
+          class="cta-btn"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          >点击按钮添加QQ：38190187</a
+        >
+      </section>
+    </main>
+
+    <!-- 右下角悬浮按钮 -->
+    <a
+      class="fab"
+      href="tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=38190187&website=www.oicqzone.com"
+      target="_blank"
+      rel="noopener"
+      aria-label="添加QQ"
+      >点击按钮添加qq：38190187</a
+    >
+
+    <!-- 灯箱 -->
+    <aside
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="媒体预览"
+    >
+      <div class="lb-controls" aria-hidden="true">
+        <button class="lb-btn lb-prev" aria-label="上一张" id="lbPrev">
+          ‹
+        </button>
+        <button class="lb-btn lb-next" aria-label="下一张" id="lbNext">
+          ›
+        </button>
+        <button class="lb-btn lb-close" aria-label="关闭预览" id="lbClose">
+          关闭
+        </button>
+      </div>
+    </aside>
+
+    <script>
+      /** 媒体清单 */
+      const MEDIA = [
+        {
+          type: "image",
+          src: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+          thumb:
+            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&auto=format&fit=crop&q=80",
+          title: "City Night",
+        },
+        {
+          type: "image",
+          src: "https://images.unsplash.com/photo-1491349174775-aaafddd81942",
+          thumb:
+            "https://images.unsplash.com/photo-1491349174775-aaafddd81942?w=800&auto=format&fit=crop&q=80",
+          title: "Anime Vibes",
+        },
+        {
+          type: "image",
+          src: "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
+          thumb:
+            "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&auto=format&fit=crop&q=80",
+          title: "Portrait",
+        },
+        {
+          type: "image",
+          src: "https://images.unsplash.com/photo-1517841905240-472988babdf9",
+          thumb:
+            "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&auto=format&fit=crop&q=80",
+          title: "Cat",
+        },
+      ];
+
+      /* 左侧目录 */
+      const NAV = [
+        {
+          title: "往期",
+          items: [
+            { label: "第 01 期", href: "./index.html" },
+            { label: "第 02 期", href: "./setu/2/" },
+            { label: "第 03 期", href: "./setu/3/" },
+          ],
+        },
+        {
+          title: "快捷入口",
+          items: [
+            { label: "无水印原图", href: "https://example.com/download" },
+            {
+              label: "添加作者 QQ",
+              href: document.querySelector(".fab")
+                ? document.querySelector(".fab").href
+                : "#",
+            },
+          ],
+        },
+      ];
+
+      /* ------- 变量 ------- */
+      const grid = document.getElementById("grid");
+      const lightbox = document.getElementById("lightbox");
+      const lbPrev = document.getElementById("lbPrev");
+      const lbNext = document.getElementById("lbNext");
+      const lbClose = document.getElementById("lbClose");
+      const sentinel = document.getElementById("io-sentinel");
+      const mainEl = document.getElementById("main");
+
+      let page = 0;
+      const pageSize = 18;
+      let filtered = MEDIA.slice();
+      let isLoading = false;
+      let currentIndex = 0;
+      let prevFocus = null;
+      // 生成不裁切的缩略图地址（无 thumb 时回退到原图）
+      function getThumbSrc(item) {
+        if (item.thumb) return item.thumb; // 如果你自己给的就是不裁切的，可以保留
+        // Unsplash：使用 fit=max 不裁切；你也可以直接 return item.src
+        return `${item.src}?auto=format&w=1200&q=80&fit=max`;
+      }
+
+      /* ------- 渲染一个分页 ------- */
+      function renderNextPage() {
+        if (isLoading) return;
+        isLoading = true;
+        const start = page * pageSize;
+        const list = filtered.slice(start, start + pageSize);
+
+        list.forEach((item, idx) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.dataset.type = item.type || "image";
+
+          let mediaEl = "";
+          if (item.type === "video") {
+            mediaEl = `
+        <div class="thumb-wrap">
+          <video class="thumb" preload="metadata" playsinline muted poster="${
+            item.poster || ""
+          }">
+            ${(item.sources || [])
+              .map((s) => `<source data-src="${s.src}" type="${s.type || ""}">`)
+              .join("")}
+          </video>
+        </div>`;
+          } else {
+            mediaEl = `
+        <div class="thumb-wrap">
+          <img class="thumb" src="${getThumbSrc(
+            item,
+          )}" loading="lazy" decoding="async" alt="${item.title || "媒体预览"}">
+        </div>`;
+          }
+
+          card.innerHTML = `
+      ${mediaEl}
+      <div class="meta">
+        <span>${item.title || "未命名"}</span>
+        <span>${item.type === "video" ? "视频" : "图片"}</span>
+      </div>`;
+
+          card.addEventListener("click", () => openLightbox(start + idx), {
+            passive: true,
+          });
+          grid.appendChild(card);
+        });
+
+        page++;
+        isLoading = false;
+
+        grid.querySelectorAll("video.thumb").forEach((v) => ioVideo.observe(v));
+
+        if (page * pageSize >= filtered.length) {
+          try {
+            io.unobserve(sentinel);
+          } catch {}
+        }
+      }
+
+      /* ------- 无限滚动触发 ------- */
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((ent) => {
+            if (ent.isIntersecting) renderNextPage();
+          });
+        },
+        { rootMargin: "1000px 0px" },
+      );
+      io.observe(sentinel);
+
+      /* ------- 视频懒加载 ------- */
+      const ioVideo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((ent) => {
+            if (!ent.isIntersecting) return;
+            const v = ent.target;
+            const sources = v.querySelectorAll("source[data-src]");
+            sources.forEach((s) => {
+              s.src = s.dataset.src;
+              s.removeAttribute("data-src");
+            });
+            v.load();
+            ioVideo.unobserve(v);
+          });
+        },
+        { rootMargin: "600px" },
+      );
+
+      /* ------- 灯箱 ------- */
+      function openLightbox(idx) {
+        if (idx < 0 || idx >= filtered.length) return;
+        currentIndex = idx;
+
+        // 删旧包裹层，避免残留
+        const oldWrap = lightbox.querySelector(".lb-wrap");
+        if (oldWrap) oldWrap.remove();
+
+        const it = filtered[currentIndex];
+        let el;
+        if (it.type === "video") {
+          el = document.createElement("video");
+          el.className = "lb-media";
+          el.setAttribute("controls", "");
+          el.setAttribute("autoplay", "");
+          el.setAttribute("playsinline", "");
+          if (it.poster) el.setAttribute("poster", it.poster);
+          (it.sources || []).forEach((s) => {
+            const so = document.createElement("source");
+            so.src = s.src;
+            if (s.type) so.type = s.type;
+            el.appendChild(so);
+          });
+          el.setAttribute("aria-label", it.title || "视频预览");
+        } else {
+          el = document.createElement("img");
+          el.className = "lb-media";
+          el.alt = it.title || "图片预览";
+          el.src = it.src;
+        }
+
+        // 包裹层 + 覆盖水印
+        const wrap = document.createElement("div");
+        wrap.className = "lb-wrap";
+        wrap.appendChild(el);
+        const ov = document.createElement("div");
+        ov.className = "wm-overlay";
+        wrap.appendChild(ov);
+
+        lbClose.insertAdjacentElement("afterend", wrap);
+
+        lightbox.classList.add("open");
+        prevFocus = document.activeElement;
+        document.body.style.overflow = "hidden";
+        mainEl.setAttribute("aria-hidden", "true");
+        try {
+          mainEl.setAttribute("inert", "");
+        } catch {}
+        lbClose.focus();
+      }
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        const v = lightbox.querySelector("video.lb-media");
+        if (v) {
+          v.pause();
+          v.currentTime = 0;
+        }
+        document.body.style.overflow = "";
+        mainEl.removeAttribute("aria-hidden");
+        try {
+          mainEl.removeAttribute("inert");
+        } catch {}
+        if (prevFocus && prevFocus.focus) prevFocus.focus();
+      }
+      function nav(delta) {
+        if (!filtered.length) return;
+        currentIndex =
+          (currentIndex + delta + filtered.length) % filtered.length;
+        openLightbox(currentIndex);
+      }
+      lbClose.addEventListener("click", closeLightbox);
+      lbPrev.addEventListener("click", () => nav(-1));
+      lbNext.addEventListener("click", () => nav(1));
+      lightbox.addEventListener(
+        "click",
+        (e) => {
+          if (e.target === lightbox) closeLightbox();
+        },
+        { passive: true },
+      );
+      window.addEventListener("keydown", (e) => {
+        if (!lightbox.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") nav(-1);
+        if (e.key === "ArrowRight") nav(1);
+      });
+
+      /* ------- 渲染目录 ------- */
+      function renderNav() {
+        const root = document.getElementById("menuList");
+        if (!root) return;
+        root.innerHTML = "";
+        NAV.forEach((sec) => {
+          const d = document.createElement("details");
+          const s = document.createElement("summary");
+          s.textContent = sec.title;
+          d.appendChild(s);
+          const ul = document.createElement("ul");
+          (sec.items || []).forEach((it) => {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.textContent = it.label;
+            a.href = it.href;
+            a.target = "_blank";
+            a.rel = "noopener";
+            li.appendChild(a);
+            ul.appendChild(li);
+          });
+          d.appendChild(ul);
+          root.appendChild(d);
+        });
+      }
+      renderNav();
+
+      /* ------- 目录抽屉开关 ------- */
+      const menuBtn = document.getElementById("menuBtn");
+      const drawer = document.getElementById("menuDrawer");
+      const scrim = document.getElementById("scrim");
+      let lastFocus = null;
+      function openDrawer() {
+        drawer.classList.add("open");
+        scrim.hidden = false;
+        menuBtn.setAttribute("aria-expanded", "true");
+        lastFocus = document.activeElement;
+        document.body.style.overflow = "hidden";
+        const firstLink = drawer.querySelector("a");
+        if (firstLink) firstLink.focus();
+      }
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        scrim.hidden = true;
+        menuBtn.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      menuBtn.addEventListener("click", () =>
+        drawer.classList.contains("open") ? closeDrawer() : openDrawer(),
+      );
+      scrim.addEventListener("click", closeDrawer);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("open"))
+          closeDrawer();
+      });
+      drawer.addEventListener("click", (e) => {
+        if (e.target.tagName.toLowerCase() === "a") closeDrawer();
+      });
+
+      /* —— 同步底部按钮与右下角悬浮按钮链接 —— */
+      (function syncBottomBtnHref() {
+        var fab = document.querySelector(".fab");
+        var bottomBtn = document.getElementById("btn-bottom-cta");
+        if (fab && bottomBtn) bottomBtn.href = fab.href;
+      })();
+
+      /* ======== 密码 Gate（每次输入；支持哈希/明文兜底） ======== */
+      const GATE = {
+        salt: "st-time-v1",
+        hash: "946174e4dfa66e0471d5a5fa8d134975784e1ce759c9faf421b5559464be8f63", // sha256('1234'+salt)
+        remember: false, // 保持每次都输入
+        ttlHours: 24,
+        storageKey: "gate_v1_token",
+        plain: "1234", // WebCrypto 不可用时的兜底
+      };
+      async function sha256Hex(str) {
+        if (window.crypto && crypto.subtle) {
+          try {
+            const buf = await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode(str),
+            );
+            return [...new Uint8Array(buf)]
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          } catch (e) {}
+        }
+        return null; // 本地 file:// 或老浏览器会走兜底
+      }
+      window._gateHash = async (pwd) =>
+        console.log(await sha256Hex(pwd + GATE.salt)); // 控制台工具
+
+      const gateEl = document.getElementById("gate");
+      const gateForm = document.getElementById("gateForm");
+      const gatePwd = document.getElementById("gatePwd");
+      const gateMsg = document.getElementById("gateMsg");
+
+      function unlockUI(silent) {
+        gateEl.hidden = true;
+        document.body.removeAttribute("data-locked");
+        if (!silent) gateMsg.textContent = "";
+        if (!window.__booted) {
+          window.__booted = true;
+          renderNextPage();
+        }
+      }
+      (function gateInit() {
+        gateEl.hidden = false;
+        setTimeout(() => gatePwd.focus(), 0);
+      })();
+      gateForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        gateMsg.textContent = "";
+        const input = (gatePwd.value || "").trim();
+        if (!input) {
+          gateMsg.textContent = "请输入密码";
+          gatePwd.focus();
+          return;
+        }
+        const h = await sha256Hex(input + GATE.salt);
+        const ok =
+          (h && GATE.hash && h === GATE.hash) ||
+          (!h && GATE.plain && input === GATE.plain);
+        if (ok) {
+          unlockUI(false);
+        } else {
+          gateMsg.textContent = "密码不正确";
+          gatePwd.select();
+        }
+      });
+
+      /* —— 生成 SVG 水印，写入 CSS 变量 --wm-bg（全站生效） —— */
+      const WM_TEXT = "qq:38190187"; // ← 改成你的水印文字
+      const WM_SIZE = 240;
+      const WM_COLOR = "#FFFFFF";
+      (function setGlobalWatermark() {
+        const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="${WM_SIZE}" height="${WM_SIZE}" viewBox="0 0 ${WM_SIZE} ${WM_SIZE}">
+  <style>text{ font:700 18px system-ui,-apple-system,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',Arial; }</style>
+  <text x="16" y="${WM_SIZE / 2}" fill="${WM_COLOR}">${WM_TEXT}</text>
+</svg>`;
+        const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+        document.documentElement.style.setProperty("--wm-bg", url);
+      })();
+    </script>
+  </body>
+</html>
